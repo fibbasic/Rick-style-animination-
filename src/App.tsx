@@ -15,7 +15,7 @@ type Beat = {
 };
 
 type VideoSpec = {
-  id: '03_strowger_switch' | '02_cardiff_giant';
+  id: '04_potato_chip' | '03_strowger_switch' | '02_cardiff_giant';
   tabLabel: string;
   eyebrow: string;
   title: string;
@@ -30,8 +30,33 @@ type VideoSpec = {
 
 const VIDEOS: VideoSpec[] = [
   {
+    id: '04_potato_chip',
+    tabLabel: '04 · Potato Chip (New)',
+    eyebrow: '1853 Moon Lake Lodge · 9:16 Animated Short',
+    title: 'The Spiteful Chef Who Invented the Potato Chip',
+    meta: '46.3 seconds · 10 continuous camera takes · 1,390 frames at 30 FPS',
+    audioSrc: '/audio/potato_chip_sfx_bed.mp3',
+    audioFile: 'potato_chip_sfx_bed.mp3',
+    audioTitle: 'Sound Effects + Music Track (46.3s · Ready for Edits)',
+    audioDesc:
+      'Synced to every beat (chip snap, oil sizzle, proud diner bell, 3x plate rejections, wet sponge squish, rapid knife chops, salt shakes, huge *CRUNCH!* freeze hit & 4-bowl fanfare) over a diner groove.',
+    exportCmd: 'cd animated-shorts-kit/code && ./render_potato.sh',
+    beats: [
+      {id: 'hook', title: '1. Spiteful Hook', time: '0.15s', line: "He sliced potatoes paper-thin and fried them crisp as glass just to ruin one picky customer's dinner.", still: '/stills_potato/f0055.jpg'},
+      {id: 'diner', title: '2. Quiet Lodge', time: '4.88s', line: 'Chef George cooked at a quiet lodge, proud of every sizzling plate he served.', still: '/stills_potato/f0195.jpg'},
+      {id: 'snob', title: '3. Too Soggy!', time: '8.43s', line: 'Then a wealthy banker poked at his thick fries and shoved the tray away. "Too soggy to eat!"', still: '/stills_potato/f0315.jpg'},
+      {id: 'worse', title: '4. Mocked 3 Times', time: '12.97s', line: 'One plate came back. Then another. Then the banker mocked him three times in front of every table.', still: '/stills_potato/f0460.jpg'},
+      {id: 'turn', title: '5. Steam Trap', time: '18.29s', line: 'You see, thick potato chunks trap steam inside like a wet sponge, so they turn limp in ten seconds.', still: '/stills_potato/f0605.jpg'},
+      {id: 'snap', title: '6. Paper-Thin Knife', time: '22.64s', line: 'Furious, George grabbed his sharpest knife and shaved a potato thinner than a dollar bill.', still: '/stills_potato/f0745.jpg'},
+      {id: 'fry', title: '7. Boiling Oil', time: '26.85s', line: 'He dropped those razor slices into boiling oil until they curled and blistered like dry autumn leaves.', still: '/stills_potato/f0875.jpg'},
+      {id: 'salt', title: '8. Salt Trap', time: '31.74s', line: 'He buried the jagged pile under a scoop of salt, grinning as the waiter carried out the trap.', still: '/stills_potato/f1015.jpg'},
+      {id: 'crunch', title: '9. The Crunch', time: '36.28s', line: 'The rich man bit down expecting mush—heard a loud crunch across the whole room, and froze.', still: '/stills_potato/f1155.jpg'},
+      {id: 'karma', title: '10. Four More Bowls', time: '40.16s', line: 'He ordered four more bowls on the spot, the whole town lined up outside, and one spiteful prank invented the potato chip.', still: '/stills_potato/f1295.jpg'},
+    ],
+  },
+  {
     id: '03_strowger_switch',
-    tabLabel: '03 · Almon Strowger (New)',
+    tabLabel: '03 · Almon Strowger',
     eyebrow: '1889 Kansas City · 9:16 Animated Short',
     title: 'The Petty Revenge That Invented Phone Dialing',
     meta: '45.4 seconds · 10 continuous camera takes · 1,361 frames at 30 FPS',
