@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import {useState} from 'react';
+import ytChannelPfp from './assets/images/yt_channel_pfp_1796818858773.jpg';
+import ytChannelBanner from './assets/images/yt_channel_banner_1796818858913.jpg';
 
 type Beat = {
   id: string;
@@ -88,6 +90,45 @@ export default function App() {
               >
                 Download Sound Effects + Music (.mp3)
               </a>
+            </div>
+
+            <div className="rounded-xl border border-[#e9b64a]/40 bg-[#211b27] p-4 text-sm text-[#e6ddd3]">
+              <p className="font-bold text-[#f5efe6]">YouTube Channel Branding (PFP & Cover Banner)</p>
+              <p className="mt-1 text-xs text-[#cfc6bc]">
+                Built in the exact style and palette of the kit (Crimson Red, Marigold Gold, Ink Navy, Cream, and Emerald Teal).
+              </p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-[120px_1fr]">
+                <div>
+                  <img
+                    src={ytChannelPfp}
+                    alt="YouTube Channel Profile Picture"
+                    referrerPolicy="no-referrer"
+                    className="aspect-square w-full rounded-full border-2 border-[#e9b64a]/70 object-cover"
+                  />
+                  <a
+                    href="/branding/yt_channel_pfp.jpg"
+                    download="yt_channel_pfp.jpg"
+                    className="mt-2 block rounded-lg bg-[#e9b64a] px-3 py-1.5 text-center text-xs font-black text-[#151218] transition hover:bg-[#f2c96b]"
+                  >
+                    Download PFP
+                  </a>
+                </div>
+                <div>
+                  <img
+                    src={ytChannelBanner}
+                    alt="YouTube Channel Cover Banner"
+                    referrerPolicy="no-referrer"
+                    className="aspect-video w-full rounded-xl border border-[#322938] object-cover"
+                  />
+                  <a
+                    href="/branding/yt_channel_banner.jpg"
+                    download="yt_channel_banner.jpg"
+                    className="mt-2 inline-block rounded-lg bg-[#e9b64a] px-4 py-1.5 text-xs font-black text-[#151218] transition hover:bg-[#f2c96b]"
+                  >
+                    Download Cover Banner (2560×1440)
+                  </a>
+                </div>
+              </div>
             </div>
 
             <div className="rounded-xl border border-[#2c2432] bg-[#1c1720] p-4 text-sm text-[#d6cdc3]">
