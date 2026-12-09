@@ -8,7 +8,7 @@ import {Car, ThingsView} from '../../engine/kits/downtown/street';
 import {FarmBack, FarmScene, BarnumMuseumFront, InteriorScene} from './giantKit';
 import type {Stage} from './stage';
 
-export const AUDIO: {voice: string | null; bed: string | null} = {voice: null, bed: null};
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: null, bed: '02_cardiff_giant_bed.mp3'};
 
 export const useSetData = () => ({});
 

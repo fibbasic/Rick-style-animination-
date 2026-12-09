@@ -75,7 +75,22 @@ export default function App() {
               ))}
             </div>
 
-            <div className="mt-2 rounded-xl border border-[#2c2432] bg-[#1c1720] p-4 text-sm text-[#d6cdc3]">
+            <div className="mt-2 rounded-xl border border-[#e9b64a]/40 bg-[#211b27] p-4 text-sm text-[#e6ddd3]">
+              <p className="font-bold text-[#f5efe6]">Sound Effects + Music Track (51.6s · Ready for Edits)</p>
+              <p className="mt-1 text-xs text-[#cfc6bc]">
+                Synced to every scene (lightbulb ding, chisels, dirt, 3 giant booms, cha-ching, sad wah-wah, gavel & rimshot) over a light sneaky beat.
+              </p>
+              <audio controls preload="metadata" src="/audio/cardiff_sfx_bed.mp3" className="mt-3 w-full" />
+              <a
+                href="/audio/cardiff_sfx_bed.mp3"
+                download="cardiff_sfx_bed.mp3"
+                className="mt-3 inline-block rounded-lg bg-[#e9b64a] px-4 py-2 text-xs font-black text-[#151218] transition hover:bg-[#f2c96b]"
+              >
+                Download Sound Effects + Music (.mp3)
+              </a>
+            </div>
+
+            <div className="rounded-xl border border-[#2c2432] bg-[#1c1720] p-4 text-sm text-[#d6cdc3]">
               <p className="font-bold text-[#f5efe6]">MP4 Export Command (1080×1920 · 30 FPS · H.264)</p>
               <pre className="mt-2 overflow-x-auto rounded-lg bg-[#110e14] p-3 text-xs text-[#f2c23a]">
                 cd animated-shorts-kit/code && ./render_cardiff.sh
