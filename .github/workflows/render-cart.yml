@@ -1,0 +1,118 @@
+name: Render Shopping Cart Short (1080x1920 MP4)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - 'animated-shorts-kit/code/src/videos/07_shopping_cart/**'
+      - 'animated-shorts-kit/code/public/07_shopping_cart_bed.mp3'
+      - '.github/workflows/render-cart.yml'
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: animated-shorts-kit/code
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: animated-shorts-kit/code/package-lock.json
+      - run: npm install --legacy-peer-deps
+      - run: node node_modules/esbuild/install.js
+      - name: Run hard gates check
+        env:
+          VIDEO: 07_shopping_cart
+        run: npx tsx --tsconfig src/videos/07_shopping_cart/tsconfig.json src/engine/check/gates.ts
+
+  render-chunks:
+    needs: gates
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: animated-shorts-kit/code
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk:
+          - {id: '0', range: '0-199'}
+          - {id: '1', range: '200-399'}
+          - {id: '2', range: '400-599'}
+          - {id: '3', range: '600-799'}
+          - {id: '4', range: '800-999'}
+          - {id: '5', range: '1000-1199'}
+          - {id: '6', range: '1200-1335'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: animated-shorts-kit/code/package-lock.json
+      - name: Install Chromium runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 || true
+          sudo apt-get install -y libasound2t64 || sudo apt-get install -y libasound2 || true
+      - run: npm install --legacy-peer-deps
+      - run: node node_modules/esbuild/install.js
+      - run: npx remotion browser ensure
+      - name: Render chunk ${{ matrix.chunk.id }} (${{ matrix.chunk.range }})
+        env:
+          VIDEO: 07_shopping_cart
+          REMOTION_LOOK: full
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts Video out/chunk_${{ matrix.chunk.id }}.mp4 --frames=${{ matrix.chunk.range }} --codec=h264 --concurrency=2 --timeout=300000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cart-chunk-${{ matrix.chunk.id }}
+          path: animated-shorts-kit/code/out/chunk_${{ matrix.chunk.id }}.mp4
+          retention-days: 1
+
+  merge:
+    needs: render-chunks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: animated-shorts-kit/code
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download rendered chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: cart-chunk-*
+          path: animated-shorts-kit/code/out/chunks
+          merge-multiple: true
+      - name: Install ffmpeg and Python imaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pil python3-numpy
+      - name: Concatenate chunks into 1080x1920 H.264 MP4
+        run: |
+          mkdir -p out
+          rm -f out/list.txt
+          for i in 0 1 2 3 4 5 6; do
+            echo "file '$PWD/out/chunks/chunk_${i}.mp4'" >> out/list.txt
+          done
+          ffmpeg -y -f concat -safe 0 -i out/list.txt -i public/07_shopping_cart_bed.mp3 -map 0:v:0 -map 1:a:0 -c:v libx264 -crf 16 -preset medium -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -shortest -movflags +faststart out/07_shopping_cart_v1.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate,codec_name -of default=noprint_wrappers=1 out/07_shopping_cart_v1.mp4
+          ls -lh out/07_shopping_cart_v1.mp4
+      - name: Generate 0.5s inspection contact sheets and motion check
+        run: python3 src/engine/tools/sheet.py out/07_shopping_cart_v1.mp4 out/sheets_cart_v1 0.5
+      - name: Upload final MP4 video
+        uses: actions/upload-artifact@v4
+        with:
+          name: 07_shopping_cart_v1
+          path: animated-shorts-kit/code/out/07_shopping_cart_v1.mp4
+          retention-days: 30
+      - name: Upload inspection sheets
+        uses: actions/upload-artifact@v4
+        with:
+          name: sheets_cart_v1
+          path: animated-shorts-kit/code/out/sheets_cart_v1
+          retention-days: 14

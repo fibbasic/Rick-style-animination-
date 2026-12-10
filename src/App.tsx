@@ -15,7 +15,7 @@ type Beat = {
 };
 
 type VideoSpec = {
-  id: '06_windshield_wiper' | '05_spite_house' | '04_potato_chip' | '03_strowger_switch' | '02_cardiff_giant';
+  id: '07_shopping_cart' | '06_windshield_wiper' | '05_spite_house' | '04_potato_chip' | '03_strowger_switch' | '02_cardiff_giant';
   tabLabel: string;
   eyebrow: string;
   title: string;
@@ -30,8 +30,33 @@ type VideoSpec = {
 
 const VIDEOS: VideoSpec[] = [
   {
+    id: '07_shopping_cart',
+    tabLabel: '07 · Shopping Cart (New)',
+    eyebrow: '1937 Oklahoma City · 9:16 Animated Short',
+    title: 'Sylvester Goldman & The Shopping Cart',
+    meta: '44.5 seconds · 10 continuous camera takes · 1,336 frames at 30 FPS',
+    audioSrc: '/audio/shopping_cart_sfx_bed.mp3',
+    audioFile: 'shopping_cart_sfx_bed.mp3',
+    audioTitle: 'Sound Effects + Music Track (44.5s · Ready for Edits)',
+    audioDesc:
+      'Synced to every beat (cart caster glide, store bell, heavy sigh & slump thud, tumbleweed wind, scoffing brass & baby carriage rattle, suitcase thud, workshop wrench ratchets & lightbulb ding, gliding decoys, register coins & ragtime crowd fanfare).',
+    exportCmd: 'cd animated-shorts-kit/code && ./render_cart.sh',
+    beats: [
+      {id: 'hook', title: '1. Folding Chair Hook', time: '0.15s', line: 'He paid complete strangers to push empty folding chairs up and down his grocery store aisles.', still: '/stills_cart/f0065.jpg'},
+      {id: 'setup', title: '2. Shopping Too Short', time: '4.22s', line: 'Back in nineteen thirty seven, owner Sylvester Goldman noticed every customer quit shopping way too early.', still: '/stills_cart/f0210.jpg'},
+      {id: 'worry', title: '3. Day One Rejection', time: '9.91s', line: 'On day one of his brand new wheeled carts, not a single person touched them.', still: '/stills_cart/f0355.jpg'},
+      {id: 'mock', title: '4. Mocked Down the Aisle', time: '13.63s', line: 'Men claimed carts looked weak, while women snapped they looked like pushing a clunky baby carriage.', still: '/stills_cart/f0480.jpg'},
+      {id: 'analogy', title: '5. Heavy Suitcase', time: '18.33s', line: 'Carry a heavy suitcase with no wheels, and once your arms ache, your trip ends right there.', still: '/stills_cart/f0610.jpg'},
+      {id: 'turn', title: '6. Workshop Morph', time: '22.19s', line: 'So Goldman bolted wire baskets onto wooden folding chairs, then hired decoy shoppers in secret.', still: '/stills_cart/f0745.jpg'},
+      {id: 'trap', title: '7. Secret Decoy Trap', time: '26.72s', line: 'Paid actors of every age glided smoothly past shelves, piling chrome baskets to the brim.', still: '/stills_cart/f0870.jpg'},
+      {id: 'flip', title: '8. Day Two Domino', time: '31.10s', line: 'By day two, regular shoppers saw the crowd rolling, and happily grabbed a cart themselves.', still: '/stills_cart/f1005.jpg'},
+      {id: 'boom', title: '9. Overflowing Registers', time: '35.61s', line: 'Day three, carts packed every aisle while brass registers overflowed with coins all evening long.', still: '/stills_cart/f1145.jpg'},
+      {id: 'karma', title: '10. Go First Finale', time: '40.48s', line: "Sometimes people don't reject your best idea, they just need someone else to go first.", still: '/stills_cart/f1280.jpg'},
+    ],
+  },
+  {
     id: '06_windshield_wiper',
-    tabLabel: '06 · Windshield Wiper (New)',
+    tabLabel: '06 · Windshield Wiper',
     eyebrow: '1903 Broadway · 9:16 Animated Short',
     title: 'The Woman Who Invented Windshield Wipers',
     meta: '50.2 seconds · 10 continuous camera takes · 1,506 frames at 30 FPS',
