@@ -15,7 +15,7 @@ type Beat = {
 };
 
 type VideoSpec = {
-  id: '05_spite_house' | '04_potato_chip' | '03_strowger_switch' | '02_cardiff_giant';
+  id: '06_windshield_wiper' | '05_spite_house' | '04_potato_chip' | '03_strowger_switch' | '02_cardiff_giant';
   tabLabel: string;
   eyebrow: string;
   title: string;
@@ -30,8 +30,33 @@ type VideoSpec = {
 
 const VIDEOS: VideoSpec[] = [
   {
+    id: '06_windshield_wiper',
+    tabLabel: '06 · Windshield Wiper (New)',
+    eyebrow: '1903 Broadway · 9:16 Animated Short',
+    title: 'The Woman Who Invented Windshield Wipers',
+    meta: '50.2 seconds · 10 continuous camera takes · 1,506 frames at 30 FPS',
+    audioSrc: '/audio/windshield_wiper_sfx_bed.mp3',
+    audioFile: 'windshield_wiper_sfx_bed.mp3',
+    audioTitle: 'Sound Effects + Music Track (50.2s · Ready for Edits)',
+    audioDesc:
+      'Synced to every beat (blizzard wind & tram bell, icy window scrape, pencil & eureka chime, 3x rejection thuds, rubber wiper squeaks, patent stamp & calendar page flips, rainy car horns, factory cash ding & golden-hour fanfare).',
+    exportCmd: 'cd animated-shorts-kit/code && ./render_wiper.sh',
+    beats: [
+      {id: 'hook', title: '1. Blizzard Streetcar', time: '0.15s', line: 'A streetcar driver leaned into a freezing blizzard every ten seconds just to wipe snow off his glass.', still: '/stills_wiper/f0075.jpg'},
+      {id: 'tram', title: '2. Inside the Tram', time: '4.88s', line: 'Inside the freezing tram, Mary watched the driver crank open his icy window to scrape wet snow bare-handed.', still: '/stills_wiper/f0225.jpg'},
+      {id: 'sketch', title: '3. Rubber Blade Sketch', time: '10.07s', line: 'She drew a swinging rubber blade pulled by an indoor lever—and pitched it straight to big investors.', still: '/stills_wiper/f0385.jpg'},
+      {id: 'worse', title: '4. Rejected Letter', time: '14.63s', line: 'One company rejected her. Then another. A major firm even wrote back: "Not of commercial value!"', still: '/stills_wiper/f0565.jpg'},
+      {id: 'turn', title: '5. Clear Glass Demo', time: '20.10s', line: 'You see, wet sleet sticks to glass like glue—until one rubber edge sweeps it clear, like wiping a foggy mirror.', still: '/stills_wiper/f0685.jpg'},
+      {id: 'patent', title: '6. Patent & 17 Years', time: '24.94s', line: 'Mary locked in her patent anyway—while winter turned to spring and calendar pages tore away year after year.', still: '/stills_wiper/f0860.jpg'},
+      {id: 'boom', title: '7. Rainy Car Boom', time: '30.49s', line: 'Seventeen years slipped past and her patent ran out—just as new cars poured onto every rainy city street.', still: '/stills_wiper/f0990.jpg'},
+      {id: 'rain', title: '8. Sweeping Windshields', time: '35.54s', line: 'Drivers hit the exact same blinding storm—bolted Mary’s rubber arm across their soaked windshields, and finally saw the road.', still: '/stills_wiper/f1180.jpg'},
+      {id: 'copy', title: '9. Millions of Hoods', time: '41.06s', line: 'Carmakers installed her design onto millions of hoods without paying a single cent.', still: '/stills_wiper/f1295.jpg'},
+      {id: 'karma', title: '10. Every Car on Earth', time: '44.97s', line: 'Today every car on Earth swings her exact rubber blade—even the companies that laughed and called it worthless.', still: '/stills_wiper/f1450.jpg'},
+    ],
+  },
+  {
     id: '05_spite_house',
-    tabLabel: '05 · Spite House (New)',
+    tabLabel: '05 · Spite House',
     eyebrow: 'Boston Skinny House · 9:16 Animated Short',
     title: 'The Petty Brother Who Built a 10-Foot Spite House',
     meta: '48.6 seconds · 10 continuous camera takes · 1,459 frames at 30 FPS',
