@@ -15,7 +15,7 @@ type Beat = {
 };
 
 type VideoSpec = {
-  id: '04_potato_chip' | '03_strowger_switch' | '02_cardiff_giant';
+  id: '05_spite_house' | '04_potato_chip' | '03_strowger_switch' | '02_cardiff_giant';
   tabLabel: string;
   eyebrow: string;
   title: string;
@@ -30,8 +30,33 @@ type VideoSpec = {
 
 const VIDEOS: VideoSpec[] = [
   {
+    id: '05_spite_house',
+    tabLabel: '05 · Spite House (New)',
+    eyebrow: 'Boston Skinny House · 9:16 Animated Short',
+    title: 'The Petty Brother Who Built a 10-Foot Spite House',
+    meta: '48.6 seconds · 10 continuous camera takes · 1,459 frames at 30 FPS',
+    audioSrc: '/audio/spite_house_sfx_bed.mp3',
+    audioFile: 'spite_house_sfx_bed.mp3',
+    audioTitle: 'Sound Effects + Music Track (48.6s · Ready for Edits)',
+    audioDesc:
+      'Synced to every beat (brick slam, mansion thuds, mocking brass wah, 3x taunt stings, lamp & brick shadow block, blueprint whoosh, 4-story brick buildup, window-slam booms, brick wall freeze sting & crowd fanfare).',
+    exportCmd: 'cd animated-shorts-kit/code && ./render_spite.sh',
+    beats: [
+      {id: 'hook', title: '1. The 10-Foot Hook', time: '0.15s', line: "He built a house thinner than a hallway just to block his greedy brother's sunlight.", still: '/stills_spite/f0055.jpg'},
+      {id: 'lot', title: '2. Stolen Lot', time: '3.73s', line: 'Two brothers shared one sunny lot—until the older brother quietly built a giant mansion over nearly every inch.', still: '/stills_spite/f0210.jpg'},
+      {id: 'snob', title: '3. 10-Foot Strip', time: '9.28s', line: 'He left his little brother a narrow ten-foot strip by the street and smirked. "Good luck living on that!"', still: '/stills_spite/f0345.jpg'},
+      {id: 'worse', title: '4. Mocked Down the Block', time: '13.97s', line: 'One neighbor laughed. Then another. Soon the rich brother bragged down the block from his bright, sunny windows.', still: '/stills_spite/f0490.jpg'},
+      {id: 'turn', title: '5. Brick vs. Lamp', time: '19.44s', line: 'You see, a window only catches sunlight when the path stays empty—like holding one brick in front of a lamp.', still: '/stills_spite/f0660.jpg'},
+      {id: 'plan', title: '6. Wild Blueprint', time: '24.47s', line: 'Furious, the younger brother drew up wild blueprints and stacked red bricks straight up on that skinny strip.', still: '/stills_spite/f0842.jpg'},
+      {id: 'build', title: '7. Four Stories High', time: '28.84s', line: 'Four stories high rose a razor-thin house—barely wide enough for one bed—pressed nose-to-nose against the mansion.', still: '/stills_spite/f0955.jpg'},
+      {id: 'block', title: '8. Windows Slammed Shut', time: '34.39s', line: 'One by one, every sunny window slammed shut behind a solid wall of brick.', still: '/stills_spite/f1115.jpg'},
+      {id: 'dark', title: '9. Morning Coffee Freeze', time: '38.60s', line: 'The rich brother stepped inside for morning coffee—pulled back his curtains, stared straight into red brick, and froze.', still: '/stills_spite/f1275.jpg'},
+      {id: 'karma', title: '10. Still Stands Today', time: '43.77s', line: 'His mansion stayed in pitch-black shade, crowds lined up outside to laugh, and the skinny Spite House still stands today.', still: '/stills_spite/f1390.jpg'},
+    ],
+  },
+  {
     id: '04_potato_chip',
-    tabLabel: '04 · Potato Chip (New)',
+    tabLabel: '04 · Potato Chip',
     eyebrow: '1853 Moon Lake Lodge · 9:16 Animated Short',
     title: 'The Spiteful Chef Who Invented the Potato Chip',
     meta: '46.3 seconds · 10 continuous camera takes · 1,390 frames at 30 FPS',
