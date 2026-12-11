@@ -9,6 +9,9 @@ on:
       - 'animated-shorts-kit/code/public/07_shopping_cart_bed.mp3'
       - '.github/workflows/render-cart.yml'
 
+permissions:
+  contents: write
+
 jobs:
   gates:
     runs-on: ubuntu-latest
@@ -110,6 +113,13 @@ jobs:
           name: 07_shopping_cart_v1
           path: animated-shorts-kit/code/out/07_shopping_cart_v1.mp4
           retention-days: 30
+      - name: Publish direct MP4 to GitHub Releases
+        continue-on-error: true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: rendered-videos
+          name: Rendered Shorts (Direct MP4)
+          files: animated-shorts-kit/code/out/07_shopping_cart_v1.mp4
       - name: Upload inspection sheets
         uses: actions/upload-artifact@v4
         with:

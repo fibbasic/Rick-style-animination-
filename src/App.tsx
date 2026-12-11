@@ -2,9 +2,19 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import {useState} from 'react';
+import {useEffect, useState, type ChangeEvent} from 'react';
+import {BlobReader, BlobWriter, ZipReader, configure} from '@zip.js/zip.js';
 import ytChannelPfp from './assets/images/yt_channel_pfp_1796818858773.jpg';
 import ytChannelBanner from './assets/images/yt_channel_banner_1796818858913.jpg';
+
+configure({useWebWorkers: false});
+
+type ExtractedFile = {
+  name: string;
+  size: number;
+  url: string;
+  isVideo: boolean;
+};
 
 type Beat = {
   id: string;
@@ -186,12 +196,80 @@ const VIDEOS: VideoSpec[] = [
 export default function App() {
   const [videoIdx, setVideoIdx] = useState(0);
   const [selected, setSelected] = useState(0);
+  const [extracting, setExtracting] = useState(false);
+  const [extractProgress, setExtractProgress] = useState<number | null>(null);
+  const [extractError, setExtractError] = useState<string | null>(null);
+  const [extracted, setExtracted] = useState<ExtractedFile[]>([]);
   const video = VIDEOS[videoIdx];
   const current = video.beats[selected] ?? video.beats[0];
+
+  useEffect(() => {
+    return () => {
+      extracted.forEach((item) => URL.revokeObjectURL(item.url));
+    };
+  }, [extracted]);
 
   const handleVideoChange = (idx: number) => {
     setVideoIdx(idx);
     setSelected(0);
+  };
+
+  const handleZipSelect = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setExtracting(true);
+    setExtractProgress(0);
+    setExtractError(null);
+    extracted.forEach((item) => URL.revokeObjectURL(item.url));
+    setExtracted([]);
+
+    try {
+      const head = await file.slice(0, 256).text();
+      if (head.trimStart().startsWith('<')) {
+        throw new Error('This file is a GitHub web/login page rather than the real ZIP. Sign in to GitHub in Chrome and download the artifact again.');
+      }
+      const reader = new ZipReader(new BlobReader(file));
+      const entries = await reader.getEntries();
+      const files = entries.filter((entry) => !entry.directory);
+      if (files.length === 0) {
+        await reader.close();
+        throw new Error('No video files were found inside this ZIP.');
+      }
+
+      const out: ExtractedFile[] = [];
+      for (const entry of files) {
+        const cleanName = entry.filename.split('/').pop() || entry.filename;
+        const isVideo = /\.mp4$/i.test(cleanName);
+        if (!('getData' in entry) || typeof entry.getData !== 'function') continue;
+        const blob = await entry.getData(new BlobWriter(isVideo ? 'video/mp4' : 'application/octet-stream'), {
+          onprogress: async (index: number, max: number) => {
+            if (max > 0) setExtractProgress(Math.round((index / max) * 100));
+          },
+        });
+        out.push({
+          name: cleanName,
+          size: blob.size,
+          url: URL.createObjectURL(blob),
+          isVideo,
+        });
+      }
+      await reader.close();
+      if (out.length === 0) {
+        throw new Error('Could not read any video entries from this ZIP.');
+      }
+      setExtracted(out);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unable to read this ZIP file.';
+      setExtractError(
+        msg.includes('End of central directory') || msg.includes('Corrupt')
+          ? 'This ZIP download looks incomplete or corrupted. Compare its size with GitHub and re-download it in Chrome while signed in.'
+          : msg,
+      );
+    } finally {
+      setExtracting(false);
+      setExtractProgress(null);
+      e.target.value = '';
+    }
   };
 
   return (
@@ -305,6 +383,53 @@ export default function App() {
                   </a>
                 </div>
               </div>
+            </div>
+
+            <div className="rounded-xl border border-[#e9b64a]/50 bg-[#211b27] p-4 text-sm text-[#e6ddd3]">
+              <p className="font-bold text-[#f5efe6]">Extract GitHub .zip → Save .mp4 (No Extra App Needed)</p>
+              <p className="mt-1 text-xs text-[#cfc6bc]">
+                If Android says &ldquo;Unable to extract&rdquo; on a GitHub artifact ZIP, pick it here to unpack the MP4 directly in your browser.
+              </p>
+              <label className="mt-3 inline-block cursor-pointer rounded-lg bg-[#e9b64a] px-4 py-2 text-xs font-black text-[#151218] transition hover:bg-[#f2c96b]">
+                {extracting
+                  ? `Extracting${extractProgress !== null ? ` (${extractProgress}%)` : '...'}`
+                  : 'Pick GitHub .zip from Downloads'}
+                <input
+                  type="file"
+                  accept=".zip,application/zip,application/x-zip-compressed"
+                  disabled={extracting}
+                  onChange={handleZipSelect}
+                  className="hidden"
+                />
+              </label>
+              {extractError && (
+                <p className="mt-2 rounded-lg border border-[#e86b5a]/40 bg-[#2c191b] px-3 py-2 text-xs text-[#ffb4a8]">
+                  {extractError}
+                </p>
+              )}
+              {extracted.length > 0 && (
+                <div className="mt-3 space-y-3">
+                  {extracted.map((item) => (
+                    <div key={item.name} className="rounded-lg border border-[#322938] bg-[#151218] p-3">
+                      {item.isVideo && (
+                        <video controls playsInline src={item.url} className="mb-2.5 aspect-[9/16] max-h-72 w-full rounded-lg bg-black" />
+                      )}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[#f5efe6]">
+                          {item.name} ({(item.size / (1024 * 1024)).toFixed(1)} MB)
+                        </span>
+                        <a
+                          href={item.url}
+                          download={item.name}
+                          className="rounded-lg bg-[#3f9a8c] px-3.5 py-1.5 text-xs font-black text-white transition hover:bg-[#4cb4a4]"
+                        >
+                          Save {item.name}
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="rounded-xl border border-[#2c2432] bg-[#1c1720] p-4 text-sm text-[#d6cdc3]">
