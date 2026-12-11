@@ -107,22 +107,44 @@ jobs:
           ls -lh out/06_windshield_wiper_v1.mp4
       - name: Generate 0.5s inspection contact sheets and motion check
         run: python3 src/engine/tools/sheet.py out/06_windshield_wiper_v1.mp4 out/sheets_wiper_v1 0.5
-      - name: Upload final MP4 video
+      - name: Publish direct MP4 video to GitHub Releases
+        id: release
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -e
+          gh release view rendered-videos --repo "$REPO" >/dev/null 2>&1 || \
+            gh release create rendered-videos \
+              --repo "$REPO" \
+              --title "Rendered Shorts (Direct MP4 Videos)" \
+              --notes "Tap any .mp4 file below to download or play it directly—no ZIP extraction needed." \
+              --target "$SHA"
+          gh release upload rendered-videos out/06_windshield_wiper_v1.mp4 --repo "$REPO" --clobber
+          MP4_URL="https://github.com/${REPO}/releases/download/rendered-videos/06_windshield_wiper_v1.mp4"
+          {
+            echo "## Direct Video Download (MP4 — No ZIP!)"
+            echo ""
+            echo "Tap below to download or play the finished video directly on your phone:"
+            echo ""
+            echo "**[Download 06_windshield_wiper_v1.mp4](${MP4_URL})**"
+            echo ""
+            echo "Or open your repo's **Releases** page: https://github.com/${REPO}/releases/tag/rendered-videos"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload fallback ZIP only if Release publish was blocked
+        if: steps.release.outcome != 'success'
         uses: actions/upload-artifact@v4
         with:
           name: 06_windshield_wiper_v1
           path: animated-shorts-kit/code/out/06_windshield_wiper_v1.mp4
           retention-days: 30
-      - name: Publish direct MP4 to GitHub Releases
-        continue-on-error: true
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: rendered-videos
-          name: Rendered Shorts (Direct MP4)
-          files: animated-shorts-kit/code/out/06_windshield_wiper_v1.mp4
-      - name: Upload inspection sheets
-        uses: actions/upload-artifact@v4
-        with:
-          name: sheets_wiper_v1
-          path: animated-shorts-kit/code/out/sheets_wiper_v1
-          retention-days: 14
+      - name: Note Release permission fix if fallback ran
+        if: steps.release.outcome != 'success'
+        run: |
+          {
+            echo "## Action Needed for Direct MP4 Downloads"
+            echo "GitHub blocked creating a Release with this workflow token, so a fallback artifact was uploaded instead."
+            echo "To enable direct .mp4 downloads on GitHub: open **Settings → Actions → General → Workflow permissions** and select **Read and write permissions**."
+          } >> "$GITHUB_STEP_SUMMARY"

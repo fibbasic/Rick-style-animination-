@@ -3,17 +3,19 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import {useEffect, useState, type ChangeEvent} from 'react';
-import {BlobReader, BlobWriter, ZipReader, configure} from '@zip.js/zip.js';
+import {BlobReader, BlobWriter, ZipReader, configure, type FileEntry} from '@zip.js/zip.js';
+import {Inflate, Unzip, UnzipInflate, UnzipPassThrough} from 'fflate';
 import ytChannelPfp from './assets/images/yt_channel_pfp_1796818858773.jpg';
 import ytChannelBanner from './assets/images/yt_channel_banner_1796818858913.jpg';
 
-configure({useWebWorkers: false});
+configure({useWebWorkers: false, useCompressionStream: false});
 
 type ExtractedFile = {
   name: string;
   size: number;
   url: string;
   isVideo: boolean;
+  note?: string;
 };
 
 type Beat = {
@@ -214,6 +216,159 @@ export default function App() {
     setSelected(0);
   };
 
+  const readEntryRawViaFflate = async (
+    file: File,
+    entry: FileEntry,
+    mime: string,
+    onProgress: (pct: number) => void,
+  ): Promise<{blob: Blob; note?: string}> => {
+    const headerBuf = new Uint8Array(await file.slice(entry.offset, entry.offset + 30).arrayBuffer());
+    if (headerBuf.length < 30 || headerBuf[0] !== 0x50 || headerBuf[1] !== 0x4b || headerBuf[2] !== 0x03 || headerBuf[3] !== 0x04) {
+      throw new Error('Local file header signature mismatch inside ZIP.');
+    }
+    const view = new DataView(headerBuf.buffer);
+    const fnameLen = view.getUint16(26, true);
+    const extraLen = view.getUint16(28, true);
+    const dataStart = entry.offset + 30 + fnameLen + extraLen;
+    const maxAvail = Math.max(0, file.size - dataStart);
+    const sliceLen = entry.compressedSize > 0 ? Math.min(entry.compressedSize, maxAvail) : maxAvail;
+    const truncatedInput = entry.compressedSize > 0 && maxAvail < entry.compressedSize;
+
+    if (entry.compressionMethod === 0) {
+      const slice = file.slice(dataStart, dataStart + sliceLen, mime);
+      onProgress(100);
+      return {
+        blob: slice,
+        note: truncatedInput ? 'Recovered stored stream from an incomplete ZIP download.' : undefined,
+      };
+    }
+
+    if (entry.compressionMethod !== 8) {
+      throw new Error(`Unsupported ZIP compression method ${entry.compressionMethod}.`);
+    }
+
+    const chunks: BlobPart[] = [];
+    let decodedBytes = 0;
+    let streamError: Error | null = null;
+    let streamFinished = false;
+
+    const inflator = new Inflate((chunk, final) => {
+      if (chunk.length > 0) {
+        chunks.push(new Uint8Array(chunk));
+        decodedBytes += chunk.length;
+      }
+      if (final) streamFinished = true;
+    });
+
+    const CHUNK = 512 * 1024;
+    for (let pos = 0; pos < sliceLen; pos += CHUNK) {
+      const end = Math.min(sliceLen, pos + CHUNK);
+      const part = new Uint8Array(await file.slice(dataStart + pos, dataStart + end).arrayBuffer());
+      const isLast = end >= sliceLen && !truncatedInput;
+      try {
+        inflator.push(part, isLast);
+      } catch (err) {
+        streamError = err instanceof Error ? err : new Error(String(err));
+        break;
+      }
+      if (sliceLen > 0) {
+        onProgress(Math.min(99, Math.round((end / sliceLen) * 100)));
+      }
+      if (streamFinished) break;
+    }
+
+    if (!streamFinished && !streamError && truncatedInput) {
+      try {
+        inflator.push(new Uint8Array(0), true);
+      } catch {
+        // Keep whatever valid video bytes decoded before truncation
+      }
+    }
+
+    if (decodedBytes === 0) {
+      throw streamError ?? new Error('Unable to decompress any bytes from this ZIP entry.');
+    }
+
+    if (streamError && !streamFinished && decodedBytes < 256 * 1024) {
+      throw streamError;
+    }
+
+    onProgress(100);
+    const partialWarning =
+      truncatedInput || (!streamFinished && streamError)
+        ? `Recovered ${(decodedBytes / (1024 * 1024)).toFixed(1)} MB before a corrupted/incomplete byte in the ZIP download.`
+        : undefined;
+
+    return {
+      blob: new Blob(chunks, {type: mime}),
+      note: partialWarning,
+    };
+  };
+
+  const extractViaStreamingUnzip = async (
+    file: File,
+    onProgress: (pct: number) => void,
+  ): Promise<ExtractedFile[]> => {
+    const outputs: ExtractedFile[] = [];
+    const entryBuffers = new Map<string, {chunks: BlobPart[]; bytes: number; err?: string; done: boolean}>();
+
+    const unzipper = new Unzip((entry) => {
+      const cleanName = entry.name.split('/').pop() || entry.name;
+      if (!cleanName || entry.name.endsWith('/')) return;
+      const state = {chunks: [] as BlobPart[], bytes: 0, done: false, err: undefined as string | undefined};
+      entryBuffers.set(cleanName, state);
+      entry.ondata = (err, data, final) => {
+        if (data && data.length > 0) {
+          state.chunks.push(new Uint8Array(data));
+          state.bytes += data.length;
+        }
+        if (err) {
+          state.err = err.message;
+        }
+        if (final) state.done = true;
+      };
+      entry.start();
+    });
+    unzipper.register(UnzipInflate);
+    unzipper.register(UnzipPassThrough);
+
+    const CHUNK = 512 * 1024;
+    let pushErr: string | null = null;
+    for (let pos = 0; pos < file.size; pos += CHUNK) {
+      const end = Math.min(file.size, pos + CHUNK);
+      const part = new Uint8Array(await file.slice(pos, end).arrayBuffer());
+      try {
+        unzipper.push(part, end >= file.size);
+      } catch (err) {
+        pushErr = err instanceof Error ? err.message : String(err);
+        break;
+      }
+      if (file.size > 0) {
+        onProgress(Math.round((end / file.size) * 100));
+      }
+    }
+
+    for (const [name, state] of entryBuffers.entries()) {
+      if (state.bytes === 0) continue;
+      if ((state.err || pushErr) && state.bytes < 64 * 1024) continue;
+      const isVideo = /\.mp4$/i.test(name);
+      const mime = isVideo ? 'video/mp4' : 'application/octet-stream';
+      const note = state.err || pushErr ? `Recovered ${(state.bytes / (1024 * 1024)).toFixed(1)} MB (${state.err ?? pushErr}).` : undefined;
+      outputs.push({
+        name,
+        size: state.bytes,
+        url: URL.createObjectURL(new Blob(state.chunks, {type: mime})),
+        isVideo,
+        note,
+      });
+    }
+
+    if (outputs.length === 0) {
+      throw new Error(pushErr ?? 'Streaming unzip could not recover any files.');
+    }
+    return outputs;
+  };
+
   const handleZipSelect = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -223,47 +378,132 @@ export default function App() {
     extracted.forEach((item) => URL.revokeObjectURL(item.url));
     setExtracted([]);
 
+    let entryInfo = '';
     try {
-      const head = await file.slice(0, 256).text();
-      if (head.trimStart().startsWith('<')) {
+      const headBytes = new Uint8Array(await file.slice(0, 256).arrayBuffer());
+      const headText = new TextDecoder().decode(headBytes);
+      if (headText.trimStart().startsWith('<')) {
         throw new Error('This file is a GitHub web/login page rather than the real ZIP. Sign in to GitHub in Chrome and download the artifact again.');
       }
-      const reader = new ZipReader(new BlobReader(file));
-      const entries = await reader.getEntries();
-      const files = entries.filter((entry) => !entry.directory);
+      if (headBytes.length >= 8 && headBytes[4] === 0x66 && headBytes[5] === 0x74 && headBytes[6] === 0x79 && headBytes[7] === 0x70) {
+        const directName = file.name.replace(/\.zip$/i, '') || 'video.mp4';
+        const mp4Name = /\.mp4$/i.test(directName) ? directName : `${directName}.mp4`;
+        setExtracted([
+          {
+            name: mp4Name,
+            size: file.size,
+            url: URL.createObjectURL(new Blob([file], {type: 'video/mp4'})),
+            isVideo: true,
+          },
+        ]);
+        return;
+      }
+
+      const reader = new ZipReader(new BlobReader(file), {checkLocalDirectory: false});
+      let files: FileEntry[] = [];
+      try {
+        const entries = await reader.getEntries();
+        files = entries.filter((entry): entry is FileEntry => !entry.directory && 'getData' in entry && typeof entry.getData === 'function');
+      } catch {
+        // Fall through to streaming unzip when central directory is missing/truncated
+      }
+
       if (files.length === 0) {
-        await reader.close();
-        throw new Error('No video files were found inside this ZIP.');
+        await reader.close().catch(() => {});
+        const recovered = await extractViaStreamingUnzip(file, setExtractProgress);
+        setExtracted(recovered);
+        return;
       }
 
       const out: ExtractedFile[] = [];
       for (const entry of files) {
         const cleanName = entry.filename.split('/').pop() || entry.filename;
         const isVideo = /\.mp4$/i.test(cleanName);
-        if (!('getData' in entry) || typeof entry.getData !== 'function') continue;
-        const blob = await entry.getData(new BlobWriter(isVideo ? 'video/mp4' : 'application/octet-stream'), {
-          onprogress: async (index: number, max: number) => {
-            if (max > 0) setExtractProgress(Math.round((index / max) * 100));
-          },
-        });
+        const mime = isVideo ? 'video/mp4' : 'application/octet-stream';
+        entryInfo = `${cleanName} (method ${entry.compressionMethod}, ${(entry.compressedSize / (1024 * 1024)).toFixed(1)} MB compressed → ${(entry.uncompressedSize / (1024 * 1024)).toFixed(1)} MB)`;
+
+        const strategies: Array<() => Promise<{blob: Blob; note?: string}>> = [
+          async () => ({
+            blob: await entry.getData(new BlobWriter(mime), {
+              useCompressionStream: false,
+              checkCrc32: true,
+              checkLocalDirectory: false,
+              onprogress: async (index: number, max: number) => {
+                if (max > 0) setExtractProgress(Math.round((index / max) * 100));
+              },
+            }),
+          }),
+          async () => ({
+            blob: await entry.getData(new BlobWriter(mime), {
+              useCompressionStream: false,
+              checkCrc32: false,
+              checkLocalDirectory: false,
+              onprogress: async (index: number, max: number) => {
+                if (max > 0) setExtractProgress(Math.round((index / max) * 100));
+              },
+            }),
+            note: 'Extracted with CRC check bypassed.',
+          }),
+          async () => ({
+            blob: await entry.getData(new BlobWriter(mime), {
+              useCompressionStream: true,
+              checkCrc32: false,
+              checkLocalDirectory: false,
+              onprogress: async (index: number, max: number) => {
+                if (max > 0) setExtractProgress(Math.round((index / max) * 100));
+              },
+            }),
+            note: 'Extracted via browser deflate stream.',
+          }),
+          () => readEntryRawViaFflate(file, entry, mime, setExtractProgress),
+        ];
+
+        let result: {blob: Blob; note?: string} | null = null;
+        let lastErr: unknown = null;
+        for (const run of strategies) {
+          try {
+            result = await run();
+            break;
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+
+        if (!result) {
+          throw lastErr instanceof Error ? lastErr : new Error(String(lastErr ?? 'Extraction failed'));
+        }
+
         out.push({
           name: cleanName,
-          size: blob.size,
-          url: URL.createObjectURL(blob),
+          size: result.blob.size,
+          url: URL.createObjectURL(result.blob),
           isVideo,
+          note: result.note,
         });
       }
       await reader.close();
-      if (out.length === 0) {
-        throw new Error('Could not read any video entries from this ZIP.');
-      }
       setExtracted(out);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unable to read this ZIP file.';
+      try {
+        const recovered = await extractViaStreamingUnzip(file, setExtractProgress);
+        setExtracted(recovered);
+        return;
+      } catch {
+        // Report detailed diagnostics below
+      }
+      const errObj = err as Error & {cause?: unknown};
+      const causeText =
+        errObj?.cause instanceof Error
+          ? errObj.cause.message
+          : typeof errObj?.cause === 'string'
+            ? errObj.cause
+            : errObj?.cause && typeof errObj.cause === 'object' && 'message' in errObj.cause
+              ? String((errObj.cause as {message: unknown}).message)
+              : '';
+      const baseMsg = errObj?.message || 'Unable to read this ZIP file.';
+      const fileMb = (file.size / (1024 * 1024)).toFixed(2);
       setExtractError(
-        msg.includes('End of central directory') || msg.includes('Corrupt')
-          ? 'This ZIP download looks incomplete or corrupted. Compare its size with GitHub and re-download it in Chrome while signed in.'
-          : msg,
+        `${baseMsg}${causeText ? ` (${causeText})` : ''} — File: ${file.name} (${fileMb} MB)${entryInfo ? ` · ${entryInfo}` : ''}. Your phone's download may have corrupted or cut off on mobile data; try re-downloading the artifact from GitHub Actions in Chrome.`,
       );
     } finally {
       setExtracting(false);
@@ -411,6 +651,11 @@ export default function App() {
                 <div className="mt-3 space-y-3">
                   {extracted.map((item) => (
                     <div key={item.name} className="rounded-lg border border-[#322938] bg-[#151218] p-3">
+                      {item.note && (
+                        <p className="mb-2 rounded-md border border-[#e9b64a]/30 bg-[#2a2130] px-2.5 py-1.5 text-xs text-[#f2c96b]">
+                          {item.note}
+                        </p>
+                      )}
                       {item.isVideo && (
                         <video controls playsInline src={item.url} className="mb-2.5 aspect-[9/16] max-h-72 w-full rounded-lg bg-black" />
                       )}
