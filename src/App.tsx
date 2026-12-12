@@ -28,6 +28,7 @@ type Beat = {
 
 type VideoSpec = {
   id:
+    | '09_yellow_light'
     | '08_midnight_sedan'
     | '07_shopping_cart'
     | '06_windshield_wiper'
@@ -49,8 +50,33 @@ type VideoSpec = {
 
 const VIDEOS: VideoSpec[] = [
   {
+    id: '09_yellow_light',
+    tabLabel: '09 · Yellow Traffic Light (New)',
+    eyebrow: '1923 Cleveland · 9:16 Animated Short',
+    title: 'Garrett Morgan & The Yellow Traffic Light',
+    meta: '52.2 seconds · 10 continuous camera takes · 1,568 frames at 30 FPS',
+    audioSrc: '/audio/yellow_light_sfx_bed.mp3',
+    audioFile: 'yellow_light_sfx_bed.mp3',
+    audioTitle: 'Sound Effects + Music Track (52.2s · Ready for Edits)',
+    audioDesc:
+      'Synced to every beat (amber hum & impatient horn, police whistle & rush whoosh, 3x tire screeches & fender-bender crashes, workshop ratchet & lightbulb ding, crimson rug yank & slip whistle, whip pan, clock ticks, clutch brake halt, $40k coin cascade & sunny fanfare).',
+    exportCmd: 'cd animated-shorts-kit/code && ./render_yellow_light.sh',
+    beats: [
+      {id: 'hook', title: '1. Yellow Light Hook', time: '0.15s', line: 'He bolted one useless yellow pause light onto every street corner—and drivers hated every extra second.', still: '/stills_yellow/f0105.jpg'},
+      {id: 'chaos', title: '2. Zero Warning on Euclid Ave', time: '5.70s', line: 'On Euclid Avenue, old signals snapped straight from green to red with zero warning for speeding cars.', still: '/stills_yellow/f0265.jpg'},
+      {id: 'crash', title: '3. Three-Car Theater Pileup', time: '10.07s', line: 'One sedan slammed the brakes. Then another. Then three drivers piled up right outside the theater.', still: '/stills_yellow/f0442.jpg'},
+      {id: 'turn', title: '4. Workshop Brass Prototype', time: '15.23s', line: 'Tailor Garrett Morgan locked himself in his workshop and wired a bright amber warning arm between stop and go.', still: '/stills_yellow/f0596.jpg'},
+      {id: 'analogy', title: '5. Rug Under a Runner', time: '20.29s', line: '"You see, screaming stop at full speed is like pulling a rug under a runner—nobody freezes in zero seconds."', still: '/stills_yellow/f0710.jpg'},
+      {id: 'mock', title: '6. Mocked at the Curb', time: '25.48s', line: 'When his tall brass signal rose by the curb, drivers scoffed, "What a waste!" while crowds yelled, "Just drive!"', still: '/stills_yellow/f0909.jpg'},
+      {id: 'worry', title: '7. Five O’Clock Deadline', time: '30.44s', line: "City bosses gave him until five o'clock Friday to prove his two-second delay saved a single bumper.", still: '/stills_yellow/f1000.jpg'},
+      {id: 'test', title: '8. Four Fifty-Five Save', time: '35.33s', line: 'At four fifty-five, a rushing banker spotted that amber glow—slammed his brakes just in time as cross traffic cleared.', still: '/stills_yellow/f1212.jpg'},
+      {id: 'boom', title: '9. $40,000 Patent Deal', time: '40.68s', line: 'Crashes vanished overnight, every street wired in amber—and General Electric bought his patent for forty thousand dollars.', still: '/stills_yellow/f1358.jpg'},
+      {id: 'karma', title: '10. Two Extra Seconds', time: '46.86s', line: 'Even the angry driver who honked first now waits smiling at yellow—sometimes two extra seconds saves the block.', still: '/stills_yellow/f1558.jpg'},
+    ],
+  },
+  {
     id: '08_midnight_sedan',
-    tabLabel: '08 · Midnight Sedan (New)',
+    tabLabel: '08 · Midnight Sedan',
     eyebrow: '1937 Fictional Horror · 9:16 Animated Short',
     title: 'The Midnight Sedan',
     meta: '47.6 seconds · 10 continuous camera takes · 1,427 frames at 30 FPS',
