@@ -27,7 +27,14 @@ type Beat = {
 };
 
 type VideoSpec = {
-  id: '07_shopping_cart' | '06_windshield_wiper' | '05_spite_house' | '04_potato_chip' | '03_strowger_switch' | '02_cardiff_giant';
+  id:
+    | '08_midnight_sedan'
+    | '07_shopping_cart'
+    | '06_windshield_wiper'
+    | '05_spite_house'
+    | '04_potato_chip'
+    | '03_strowger_switch'
+    | '02_cardiff_giant';
   tabLabel: string;
   eyebrow: string;
   title: string;
@@ -42,8 +49,33 @@ type VideoSpec = {
 
 const VIDEOS: VideoSpec[] = [
   {
+    id: '08_midnight_sedan',
+    tabLabel: '08 · Midnight Sedan (New)',
+    eyebrow: '1937 Fictional Horror · 9:16 Animated Short',
+    title: 'The Midnight Sedan',
+    meta: '47.6 seconds · 10 continuous camera takes · 1,427 frames at 30 FPS',
+    audioSrc: '/audio/midnight_sedan_sfx_bed.mp3',
+    audioFile: 'midnight_sedan_sfx_bed.mp3',
+    audioTitle: 'Horror Sound Effects + Music Track (47.6s · Ready for Edits)',
+    audioDesc:
+      'Synced to every beat (midnight wind, phantom tire gravel, deadbolt lock & clock ticks, cold headlight shimmer, pocket-watch tick-tock, 12 o’clock church bell toll & horror sting, shaking flashlight click, frost crackle & shock boom, howling tires & lone midnight chime).',
+    exportCmd: 'cd animated-shorts-kit/code && ./render_sedan.sh',
+    beats: [
+      {id: 'hook', title: '1. Empty Sedan Hook', time: '0.15s', line: 'Every night at eleven fifty nine, a black sedan rolled past empty, with nobody behind the wheel.', still: '/stills_sedan/f0100.jpg'},
+      {id: 'setup', title: '2. Locked Doors at Midnight', time: '5.32s', line: 'Back in nineteen thirty seven, folks on Oklahoma Avenue locked every door before the clock struck twelve.', still: '/stills_sedan/f0265.jpg'},
+      {id: 'worry', title: '3. Cold Headlights', time: '10.51s', line: 'At first, Officer Miller spotted cold headlights drifting past Rialto theater without a single sound.', still: '/stills_sedan/f0440.jpg'},
+      {id: 'worse', title: '4. Trailing Down the Block', time: '15.05s', line: 'One night it trailed banker Vance. Then the paperboy. Soon it stopped beside Hotel Kingkade every midnight.', still: '/stills_sedan/f0585.jpg'},
+      {id: 'analogy', title: '5. Forgotten Pocket Watch', time: '20.71s', line: 'Picture a forgotten pocket watch still ticking in the dark, like a shadow still turning the wheel.', still: '/stills_sedan/f0695.jpg'},
+      {id: 'turn', title: '6. The 1929 Town Ledger', time: '25.08s', line: 'Preacher Hayes checked the dusty town ledger and whispered that very sedan vanished in nineteen twenty nine.', still: '/stills_sedan/f0870.jpg'},
+      {id: 'trap', title: '7. Fogged Window', time: '30.30s', line: 'With a shaking flashlight, Miller crept right up to the fogged window to write a ticket.', still: '/stills_sedan/f0985.jpg'},
+      {id: 'flip', title: '8. Crimson Tail Lights', time: '34.35s', line: 'The tail lights flared crimson red, frost crept across the glass, and the empty seat stared back.', still: '/stills_sedan/f1140.jpg'},
+      {id: 'chase', title: '9. Blue Midnight Fog', time: '38.53s', line: 'Miller dropped his ticket, crowds scattered down the sidewalk, and tires howled through blue midnight fog.', still: '/stills_sedan/f1275.jpg'},
+      {id: 'karma', title: '10. Look Inside First', time: '43.38s', line: "So if twin headlights ever stop behind you at midnight, don't wave, look inside the glass first.", still: '/stills_sedan/f1408.jpg'},
+    ],
+  },
+  {
     id: '07_shopping_cart',
-    tabLabel: '07 · Shopping Cart (New)',
+    tabLabel: '07 · Shopping Cart',
     eyebrow: '1937 Oklahoma City · 9:16 Animated Short',
     title: 'Sylvester Goldman & The Shopping Cart',
     meta: '44.5 seconds · 10 continuous camera takes · 1,336 frames at 30 FPS',
